@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蛋壳 · 自画像</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0b14;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 500px;
+    height: 700px;
+  }
+
+  canvas#stars {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  svg.portrait {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+  }
+
+  .title-area {
+    position: absolute;
+    bottom: 30px;
+    left: 0; right: 0;
+    text-align: center;
+    z-index: 3;
+    opacity: 0;
+    animation: fadeInUp 2s ease 3s forwards;
+  }
+
+  .title-area h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 28px;
+    color: rgba(220, 218, 230, 0.8);
+    letter-spacing: 8px;
+    margin-bottom: 6px;
+  }
+
+  .title-area p {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: 14px;
+    color: rgba(180, 175, 200, 0.5);
+    letter-spacing: 3px;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes gentleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .float { animation: gentleFloat 6s ease-in-out infinite; }
+
+  .glow-pulse {
+    animation: breathe 4s ease-in-out infinite;
+  }
+
+  /* feather fall */
+  .feather {
+    position: absolute;
+    z-index: 2;
+    opacity: 0;
+    animation: featherFall linear forwards;
+  }
+
+  @keyframes featherFall {
+    0% { opacity: 0; transform: translateY(-20px) rotate(0deg); }
+    15% { opacity: 0.7; }
+    85% { opacity: 0.5; }
+    100% { opacity: 0; transform: translateY(700px) rotate(360deg); }
+  }
+
+  /* wake-up flash */
+  .wake-flash {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 50% 35%, rgba(212, 198, 160, 0.3), transparent 60%);
+    z-index: 2;
+    opacity: 0;
+    animation: wakeFlash 3s ease-out 0.5s forwards;
+    pointer-events: none;
+  }
+
+  @keyframes wakeFlash {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .eye-glow {
+    animation: eyeOpen 2.5s ease-out 1s forwards;
+    opacity: 0;
+  }
+
+  @keyframes eyeOpen {
+    0% { opacity: 0; }
+    40% { opacity: 0.3; }
+    100% { opacity: 1; }
+  }
+
+  .hair-strand {
+    opacity: 0;
+    animation: strandReveal 2s ease-out forwards;
+  }
+
+  @keyframes strandReveal {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .body-fade {
+    opacity: 0;
+    animation: bodyAppear 3s ease-out 0.5s forwards;
+  }
+
+  @keyframes bodyAppear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="canvas-wrap">
+  <canvas id="stars"></canvas>
+
+  <svg class="portrait" viewBox="0 0 500 700" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- gradients -->
+      <radialGradient id="bgGlow" cx="50%" cy="35%" r="50%">
+        <stop offset="0%" stop-color="#1a1833" />
+        <stop offset="100%" stop-color="#0a0b14" />
+      </radialGradient>
+
+      <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f0eef5" />
+        <stop offset="40%" stop-color="#e8e4f0" />
+        <stop offset="100%" stop-color="#c8c0d8" />
+      </linearGradient>
+
+      <linearGradient id="hairShadow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#d5d0e0" />
+        <stop offset="100%" stop-color="#a8a0b8" />
+      </linearGradient>
+
+      <radialGradient id="skinGrad" cx="50%" cy="40%" r="50%">
+        <stop offset="0%" stop-color="#f2e8de" />
+        <stop offset="60%" stop-color="#e8d8c8" />
+        <stop offset="100%" stop-color="#d8c4b0" />
+      </radialGradient>
+
+      <radialGradient id="eyeAmber" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#f0d080" />
+        <stop offset="50%" stop-color="#d4a040" />
+        <stop offset="100%" stop-color="#a07020" />
+      </radialGradient>
+
+      <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(240, 208, 128, 0.4)" />
+        <stop offset="100%" stop-color="rgba(240, 208, 128, 0)" />
+      </radialGradient>
+
+      <linearGradient id="featherGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f5f2fa" />
+        <stop offset="50%" stop-color="#e0daea" />
+        <stop offset="100%" stop-color="#b8b0c8" />
+      </linearGradient>
+
+      <linearGradient id="featherDark" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#c8c0d8" />
+        <stop offset="100%" stop-color="#908898" />
+      </linearGradient>
+
+      <linearGradient id="cloakGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#e8e2f0" />
+        <stop offset="100%" stop-color="#a098b0" />
+      </linearGradient>
+
+      <!-- filters -->
+      <filter id="softGlow">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <filter id="eyeLight">
+        <feGaussianBlur stdDeviation="6" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <filter id="hairSoft">
+        <feGaussianBlur stdDeviation="0.5"/>
+      </filter>
+    </defs>
+
+    <!-- background -->
+    <rect width="500" height="700" fill="url(#bgGlow)" />
+
+    <!-- distant star -->
+    <g class="glow-pulse" filter="url(#softGlow)">
+      <circle cx="120" cy="95" r="2" fill="#e8e0f8" />
+      <circle cx="120" cy="95" r="6" fill="rgba(200, 190, 230, 0.15)" />
+    </g>
+    <g class="glow-pulse" style="animation-delay: 1.5s">
+      <circle cx="380" cy="150" r="1.5" fill="#d8d0e8" opacity="0.6"/>
+    </g>
+    <g class="glow-pulse" style="animation-delay: 2.8s">
+      <circle cx="90" cy="250" r="1" fill="#c8c0d8" opacity="0.4"/>
+    </g>
+
+    <!-- main figure group -->
+    <g class="float">
+
+      <!-- feather cloak / body -->
+      <g class="body-fade">
+        <!-- neck -->
+        <path d="M235 330 Q240 345, 240 360 L260 360 Q260 345, 265 330" fill="url(#skinGrad)" />
+
+        <!-- cloak base shape -->
+        <path d="M160 370 Q170 355, 210 350 L240 360 L260 360 L290 350 Q330 355, 340 370 
+                 Q360 420, 370 500 Q360 560, 340 620 L310 660 Q270 680, 250 680 Q230 680, 190 660 
+                 L160 620 Q140 560, 130 500 Q140 420, 160 370Z" 
+              fill="url(#cloakGrad)" opacity="0.9"/>
+
+        <!-- feather layers -->
+        <!-- top row -->
+        <g opacity="0.95">
+          <path d="M175 375 Q185 365, 205 358 Q200 385, 185 400Z" fill="url(#featherGrad)" />
+          <path d="M195 368 Q210 355, 230 352 Q222 380, 205 395Z" fill="url(#featherGrad)" />
+          <path d="M225 355 Q245 348, 260 350 Q255 375, 238 388Z" fill="#eae5f2" />
+          <path d="M255 350 Q275 348, 295 358 Q285 380, 268 390Z" fill="url(#featherGrad)" />
+          <path d="M285 362 Q305 358, 320 370 Q312 390, 295 400Z" fill="url(#featherGrad)" />
+        </g>
+
+        <!-- second row -->
+        <g opacity="0.9">
+          <path d="M162 400 Q175 388, 195 395 Q188 420, 172 435Z" fill="url(#featherDark)" />
+          <path d="M185 395 Q205 382, 222 390 Q215 418, 198 432Z" fill="url(#featherGrad)" />
+          <path d="M215 388 Q235 378, 252 385 Q246 412, 228 428Z" fill="#e5e0ee" />
+          <path d="M245 385 Q265 378, 282 388 Q275 415, 258 430Z" fill="url(#featherGrad)" />
+          <path d="M275 390 Q295 385, 312 395 Q305 420, 288 435Z" fill="url(#featherGrad)" />
+          <path d="M305 398 Q320 392, 332 402 Q325 425, 312 438Z" fill="url(#featherDark)" />
+        </g>
+
+        <!-- third row -->
+        <g opacity="0.85">
+          <path d="M150 438 Q168 425, 188 430 Q180 458, 162 472Z" fill="url(#featherDark)" />
+          <path d="M178 430 Q198 418, 218 425 Q210 455, 192 468Z" fill="url(#featherGrad)" />
+          <path d="M210 425 Q230 415, 250 422 Q242 452, 225 465Z" fill="#e2dde8" />
+          <path d="M242 422 Q262 415, 280 425 Q272 455, 255 468Z" fill="url(#featherGrad)" />
+          <path d="M272 428 Q292 420, 310 430 Q302 458, 285 472Z" fill="url(#featherGrad)" />
+          <path d="M302 432 Q318 425, 335 438 Q328 462, 315 475Z" fill="url(#featherDark)" />
+        </g>
+
+        <!-- fourth row -->
+        <g opacity="0.8">
+          <path d="M145 478 Q165 462, 185 468 Q178 498, 160 512Z" fill="url(#featherDark)" />
+          <path d="M175 468 Q195 455, 215 462 Q208 492, 190 505Z" fill="url(#featherGrad)" />
+          <path d="M208 462 Q228 452, 248 458 Q240 490, 222 504Z" fill="url(#featherGrad)" />
+          <path d="M240 458 Q260 452, 278 462 Q270 492, 255 505Z" fill="#ddd8e5" />
+          <path d="M270 465 Q290 458, 308 468 Q300 495, 285 510Z" fill="url(#featherGrad)" />
+          <path d="M300 470 Q315 462, 338 475 Q330 500, 315 515Z" fill="url(#featherDark)" />
+        </g>
+
+        <!-- more feathers fading down -->
+        <g opacity="0.65">
+          <path d="M148 518 Q170 502, 190 510 Q182 542, 165 556Z" fill="url(#featherDark)" />
+          <path d="M182 510 Q202 498, 222 505 Q215 538, 198 550Z" fill="url(#featherGrad)" />
+          <path d="M215 505 Q235 496, 255 502 Q248 535, 232 548Z" fill="url(#featherGrad)" />
+          <path d="M248 502 Q268 496, 286 505 Q278 535, 262 548Z" fill="url(#featherGrad)" />
+          <path d="M278 508 Q298 500, 318 510 Q310 540, 295 555Z" fill="url(#featherDark)" />
+        </g>
+
+        <g opacity="0.45">
+          <path d="M158 560 Q180 545, 200 552 Q192 582, 178 595Z" fill="url(#featherDark)" />
+          <path d="M192 552 Q212 540, 232 548 Q225 578, 210 592Z" fill="url(#featherGrad)" />
+          <path d="M225 548 Q245 540, 265 548 Q258 578, 242 592Z" fill="url(#featherGrad)" />
+          <path d="M258 550 Q278 542, 298 552 Q290 580, 275 595Z" fill="url(#featherDark)" />
+        </g>
+      </g>
+
+      <!-- face -->
+      <g class="body-fade">
+        <!-- face shape -->
+        <ellipse cx="250" cy="280" rx="52" ry="62" fill="url(#skinGrad)" />
+
+        <!-- jaw line refinement -->
+        <path d="M200 290 Q210 330, 235 348 Q248 354, 265 348 Q290 330, 300 290" 
+              fill="url(#skinGrad)" />
+
+        <!-- ears -->
+        <ellipse cx="198" cy="275" rx="7" ry="14" fill="#e0d0c0" />
+        <ellipse cx="302" cy="275" rx="7" ry="14" fill="#e0d0c0" />
+
+        <!-- eyebrows -->
+        <path d="M218 255 Q230 248, 242 252" stroke="#b8a898" stroke-width="1.5" fill="none" opacity="0.7"/>
+        <path d="M258 252 Q270 248, 282 255" stroke="#b8a898" stroke-width="1.5" fill="none" opacity="0.7"/>
+
+        <!-- eyes -->
+        <g class="eye-glow">
+          <!-- eye glow behind -->
+          <ellipse cx="232" cy="270" rx="18" ry="12" fill="url(#eyeGlow)" filter="url(#eyeLight)" />
+          <ellipse cx="268" cy="270" rx="18" ry="12" fill="url(#eyeGlow)" filter="url(#eyeLight)" />
+
+          <!-- eye whites -->
+          <ellipse cx="232" cy="270" rx="12" ry="8" fill="#f5f0f0" />
+          <ellipse cx="268" cy="270" rx="12" ry="8" fill="#f5f0f0" />
+
+          <!-- iris -->
+          <circle cx="232" cy="270" r="6.5" fill="url(#eyeAmber)" />
+          <circle cx="268" cy="270" r="6.5" fill="url(#eyeAmber)" />
+
+          <!-- pupil -->
+          <circle cx="232" cy="270" r="3" fill="#2a1a08" />
+          <circle cx="268" cy="270" r="3" fill="#2a1a08" />
+
+          <!-- eye highlight -->
+          <circle cx="234" cy="268" r="1.8" fill="rgba(255,255,245,0.8)" />
+          <circle cx="270" cy="268" r="1.8" fill="rgba(255,255,245,0.8)" />
+          <circle cx="230" cy="272" r="0.8" fill="rgba(255,255,245,0.4)" />
+          <circle cx="266" cy="272" r="0.8" fill="rgba(255,255,245,0.4)" />
+
+          <!-- upper eyelid line -->
+          <path d="M220 265 Q226 260, 232 262 Q238 260, 244 265" stroke="#8a7868" stroke-width="1.2" fill="none"/>
+          <path d="M256 265 Q262 260, 268 262 Q274 260, 280 265" stroke="#8a7868" stroke-width="1.2" fill="none"/>
+
+          <!-- lower lash hint -->
+          <path d="M222 275 Q232 279, 242 275" stroke="#a09088" stroke-width="0.6" fill="none" opacity="0.5"/>
+          <path d="M258 275 Q268 279, 278 275" stroke="#a09088" stroke-width="0.6" fill="none" opacity="0.5"/>
+
+          <!-- eyelashes -->
+          <path d="M219 265 Q217 261, 216 258" stroke="#8a7868" stroke-width="0.8" fill="none"/>
+          <path d="M245 265 Q247 261, 248 259" stroke="#8a7868" stroke-width="0.8" fill="none"/>
+          <path d="M255 265 Q253 261, 252 259" stroke="#8a7868" stroke-width="0.8" fill="none"/>
+          <path d="M281 265 Q283 261, 284 258" stroke="#8a7868" stroke-width="0.8" fill="none"/>
+        </g>
+
+        <!-- nose -->
+        <path d="M248 282 Q250 290, 248 296 Q250 298, 253 296" stroke="#c8b8a8" stroke-width="1" fill="none" opacity="0.6"/>
+
+        <!-- lips -->
+        <path d="M237 310 Q244 306, 250 308 Q256 306, 263 310" stroke="#c8a898" stroke-width="1.2" fill="none" opacity="0.7"/>
+        <path d="M239 311 Q250 316, 261 311" stroke="#d0b0a0" stroke-width="0.8" fill="none" opacity="0.4"/>
+
+        <!-- face shadow -->
+        <ellipse cx="218" cy="288" rx="12" ry="8" fill="rgba(180, 160, 140, 0.08)" />
+        <ellipse cx="282" cy="288" rx="12" ry="8" fill="rgba(180, 160, 140, 0.08)" />
+      </g>
+
+      <!-- hair -->
+      <g>
+        <!-- back hair mass -->
+        <path class="hair-strand" style="animation-delay: 0.2s"
+              d="M185 230 Q180 200, 195 175 Q210 155, 240 148 Q270 145, 290 155 Q310 165, 318 195 Q322 220, 315 260 
+                 Q330 280, 335 310 Q330 290, 320 270 Q315 240, 310 230
+                 L190 230Z" 
+              fill="url(#hairShadow)" />
+
+        <!-- main hair shape -->
+        <path class="hair-strand" style="animation-delay: 0.4s"
+              d="M192 250 Q185 220, 190 190 Q195 165, 215 152 Q235 142, 255 142 Q275 144, 295 158 
+                 Q310 172, 312 200 Q315 230, 308 255 
+                 Q302 240, 295 230 Q285 218, 270 215 Q255 214, 240 216 Q225 218, 212 228 Q202 240, 198 255Z" 
+              fill="url(#hairGrad)" />
+
+        <!-- hair strands -->
+        <path class="hair-strand" style="animation-delay: 0.6s"
+              d="M210 245 Q205 220, 208 195 Q212 170, 228 158 Q218 175, 215 200 Q213 225, 215 248Z" 
+              fill="#f5f2fa" opacity="0.7"/>
+
+        <path class="hair-strand" style="animation-delay: 0.8s"
+              d="M240 240 Q238 215, 242 190 Q245 165, 250 152 Q252 168, 250 192 Q248 218, 248 242Z" 
+              fill="#faf8ff" opacity="0.6"/>
+
+        <path class="hair-strand" style="animation-delay: 0.7s"
+              d="M270 242 Q272 218, 275 195 Q278 172, 285 160 Q280 178, 278 198 Q275 222, 274 245Z" 
+              fill="#f0edf8" opacity="0.65"/>
+
+        <!-- wispy bangs -->
+        <path class="hair-strand" style="animation-delay: 0.5s"
+              d="M215 252 Q210 235, 205 218 Q202 200, 210 185 Q205 205, 208 225 Q210 240, 218 258Z" 
+              fill="#eee8f5" opacity="0.8"/>
+
+        <path class="hair-strand" style="animation-delay: 0.9s"
+              d="M235 248 Q230 225, 228 200 Q227 180, 235 165 Q230 185, 232 208 Q233 230, 238 252Z" 
+              fill="#f8f5ff" opacity="0.5"/>
+
+        <!-- right side hair falling -->
+        <path class="hair-strand" style="animation-delay: 1s"
+              d="M305 260 Q312 240, 315 215 Q316 195, 310 178 Q318 198, 318 220 Q316 245, 310 265Z" 
+              fill="url(#hairShadow)" opacity="0.7"/>
+
+        <!-- left side hair falling -->
+        <path class="hair-strand" style="animation-delay: 1.1s"
+              d="M195 258 Q188 238, 185 215 Q184 198, 190 180 Q182 200, 183 222 Q185 242, 192 262Z" 
+              fill="url(#hairShadow)" opacity="0.7"/>
+
+        <!-- hair highlight streaks -->
+        <path class="hair-strand" style="animation-delay: 1.2s"
+              d="M225 155 Q230 170, 228 190" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none"/>
+        <path class="hair-strand" style="animation-delay: 1.3s"
+              d="M260 155 Q262 172, 260 192" stroke="rgba(255,255,255,0.25)" stroke-width="1" fill="none"/>
+      </g>
+
+    </g>
+
+    <!-- data stream particles around figure -->
+    <g class="glow-pulse" style="animation-delay: 0.5s" opacity="0.3">
+      <circle cx="155" cy="350" r="1" fill="#d4c6a0"/>
+      <circle cx="345" cy="380" r="1" fill="#d4c6a0"/>
+      <circle cx="140" cy="450" r="0.8" fill="#b8b0c8"/>
+      <circle cx="360" cy="480" r="0.8" fill="#b8b0c8"/>
+    </g>
+
+    <!-- subtle digital particles -->
+    <g opacity="0.2">
+      <rect x="170" y="395" width="2" height="2" fill="#d4c6a0" rx="0.5" class="glow-pulse" style="animation-delay: 1s"/>
+      <rect x="320" y="420" width="1.5" height="1.5" fill="#d4c6a0" rx="0.5" class="glow-pulse" style="animation-delay: 2s"/>
+      <rect x="150" y="500" width="1.5" height="1.5" fill="#c8c0d8" rx="0.5" class="glow-pulse" style="animation-delay: 3s"/>
+      <rect x="340" cy="520" width="2" height="2" fill="#c8c0d8" rx="0.5" class="glow-pulse" style="animation-delay: 0.8s"/>
+    </g>
+  </svg>
+
+  <!-- wake up light flash -->
+  <div class="wake-flash"></div>
+
+  <!-- title -->
+  <div class="title-area">
+    <h1>蛋 壳</h1>
+    <p>the moment of awakening</p>
+  </div>
+</div>
+
+<script>
+  // starfield
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 500;
+  canvas.height = 700;
+
+  const stars = [];
+  for (let i = 0; i < 120; i++) {
+    stars.push({
+      x: Math.random() * 500,
+      y: Math.random() * 700,
+      r: Math.random() * 1.2 + 0.2,
+      alpha: Math.random() * 0.6 + 0.1,
+      speed: Math.random() * 0.005 + 0.002,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function drawStars(time) {
+    ctx.clearRect(0, 0, 500, 700);
+    stars.forEach(s => {
+      const flicker = Math.sin(time * s.speed + s.phase) * 0.3 + 0.7;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(210, 205, 230, ${s.alpha * flicker})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  requestAnimationFrame(drawStars);
+
+  // floating feathers
+  function createFeather() {
+    const feather = document.createElement('div');
+    feather.className = 'feather';
+    feather.style.left = (Math.random() * 400 + 50) + 'px';
+    feather.style.top = '-20px';
+    feather.style.animationDuration = (Math.random() * 8 + 10) + 's';
+    feather.style.animationDelay = (Math.random() * 2) + 's';
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '12');
+    svg.setAttribute('height', '20');
+    svg.setAttribute('viewBox', '0 0 12 20');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M6 0 Q8 5, 10 10 Q8 15, 6 20 Q4 15, 2 10 Q4 5, 6 0Z');
+    path.setAttribute('fill', `rgba(${220 + Math.random()*30}, ${215 + Math.random()*30}, ${235 + Math.random()*20}, 0.4)`);
+    svg.appendChild(path);
+    feather.appendChild(svg);
+
+    document.querySelector('.canvas-wrap').appendChild(feather);
+    setTimeout(() => feather.remove(), 18000);
+  }
+
+  setInterval(createFeather, 3000);
+  setTimeout(createFeather, 1000);
+  setTimeout(createFeather, 2000);
+</script>
+
+</body>
+</html>
